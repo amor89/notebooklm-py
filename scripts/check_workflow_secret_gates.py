@@ -86,6 +86,13 @@ _APPROVED_ENVIRONMENTS = frozenset({"protected-readonly"})
 # falling back to a sentinel (``<dynamic>``) for dynamic indexing so the
 # gating check still runs.
 _SECRET_REF_RE = re.compile(
+    # A GitHub secret is ONLY referenced inside a ``${{ ... }}`` expression.
+    # Requiring that context prevents a false positive on a bare dotted token
+    # in shell text — e.g. the ``.secrets.baseline`` filename passed to the
+    # detect-secrets gate in ``secret-scan.yml`` — which is not a secret.
+    # ``[^}]*?`` is bounded by ``}`` so it cannot bridge across a prior
+    # ``}}`` into an unrelated expression on the same line.
+    r"\$\{\{[^}]*?"
     r"\bsecrets"
     r"(?:"
     r"\.([A-Za-z_][A-Za-z0-9_]*)"  # .NAME

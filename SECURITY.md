@@ -107,6 +107,31 @@ The `cookies` extra remains an explicit opt-in because `rookiepy` has had
 interpreter compatibility issues; audit that graph separately when changing the
 browser-cookie import surface.
 
+## Static Analysis & Secret Scanning
+
+Automated gates run both as pre-commit hooks and in CI:
+
+- **SAST (CodeQL + Ruff/flake8-bandit).** CodeQL analyzes every push and PR
+  (`.github/workflows/codeql.yml`). Ruff's `S` (flake8-bandit) rule set flags
+  insecure patterns — `eval`/`exec`, `subprocess` shell injection, `pickle`,
+  weak hashes, insecure temp files, disabled TLS — in first-party `src/` on
+  every commit (`pyproject.toml`).
+- **Secret scanning (detect-secrets).** A pre-commit hook and the `secret-scan`
+  CI workflow (`.github/workflows/secret-scan.yml`) block credential-shaped
+  strings, gated against `.secrets.baseline`. A new finding fails the gate until
+  it is triaged and audited into the baseline:
+
+  ```bash
+  uv run --with detect-secrets==1.5.0 detect-secrets scan --baseline .secrets.baseline
+  uv run --with detect-secrets==1.5.0 detect-secrets audit .secrets.baseline
+  ```
+
+  The committed baseline's entries are all **synthetic fixtures** (scrubbed VCR
+  cassettes and fake credentials used to test the redaction pipeline); there are
+  no findings in `src/`.
+- **Dependency audit (pip-audit).** A hard merge gate on the locked dependency
+  graph — see *Auditing Dependencies* above.
+
 ## Known Limitations
 
 ### Undocumented API

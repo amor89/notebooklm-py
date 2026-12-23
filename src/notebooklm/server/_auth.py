@@ -35,7 +35,7 @@ __all__ = [
 ]
 
 #: Env var carrying the bearer token the server validates every request against.
-SERVER_TOKEN_ENV = "NOTEBOOKLM_SERVER_TOKEN"
+SERVER_TOKEN_ENV = "NOTEBOOKLM_SERVER_TOKEN"  # noqa: S105 — env var NAME, not a secret value
 
 #: Hostnames always treated as loopback even though they are not numeric IP
 #: literals. An empty host is intentionally absent — it must be rejected.

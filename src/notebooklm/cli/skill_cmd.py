@@ -90,7 +90,7 @@ def atomic_write_text(path: Path, content: str) -> None:
         if temp_path is not None:
             try:
                 temp_path.unlink(missing_ok=True)
-            except Exception:
+            except Exception:  # noqa: S110 — best-effort temp-file cleanup on the failure path
                 pass
         raise
 

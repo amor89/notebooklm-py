@@ -483,7 +483,7 @@ class NotebookLMClient:
                             cookie_persistence=self._collaborators.cookie_persistence,
                         )
                     )
-                except (Exception, asyncio.CancelledError):
+                except (Exception, asyncio.CancelledError):  # noqa: S110 — close failure deliberately swallowed (see body) so the original CancelledError reaches the caller
                     # Swallow regular close failures and any re-cancel
                     # propagated through the shield await so the
                     # original CancelledError below is the one that

@@ -238,14 +238,20 @@ select = [
     "C4",     # flake8-comprehensions
     "UP",     # pyupgrade
     "SIM",    # flake8-simplify
+    "S",      # flake8-bandit — SAST (subprocess/eval/pickle/weak-crypto/temp-file/TLS)
 ]
 ignore = [
     "E501",   # line too long (handled by formatter)
     "B008",   # function call in default argument (Click uses this)
     "SIM102", # nested ifs - kept for readability in complex data parsing
     "SIM105", # contextlib.suppress - explicit try/except clearer for data parsing
+    "S101",   # assert: first-party uses are mypy type-narrowing invariants, not input validation
 ]
-per-file-ignores = {"src/notebooklm/__init__.py" = ["E402"], "src/notebooklm/notebooklm_cli.py" = ["E402"]}
+# flake8-bandit (S) is enforced on first-party ``src/`` only. tests/ embed synthetic
+# credential strings to exercise redaction and assert ubiquitously; scripts/, examples/,
+# and the desktop-extension shim shell out intentionally for diagnostics/illustration and
+# none ship in the wheel (``[tool.hatch.build.targets.wheel]`` packages ``src/notebooklm``).
+per-file-ignores = {"src/notebooklm/__init__.py" = ["E402"], "src/notebooklm/notebooklm_cli.py" = ["E402"], "tests/**/*.py" = ["S"], "scripts/**/*.py" = ["S"], "examples/**/*.py" = ["S"], "desktop-extension/**/*.py" = ["S"]}
 
 [tool.ruff.lint.isort]
 known-first-party = ["notebooklm"]

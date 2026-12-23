@@ -38,7 +38,7 @@ def _close_awaitable(awaitable: Awaitable[Any]) -> None:
     if callable(close):
         try:
             close()
-        except Exception:
+        except Exception:  # noqa: S110 — best-effort close of an unconsumed coroutine
             pass
 
 

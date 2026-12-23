@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Secret-scanning and SAST merge gates.** Adds a `detect-secrets` pre-commit
+  hook plus a `secret-scan` CI workflow (both gated against a committed
+  `.secrets.baseline`) so a credential-shaped string can no longer be committed
+  unreviewed, and turns on Ruff's flake8-bandit (`S`) rule set for first-party
+  `src/` so insecure patterns (`eval`/`exec`, `subprocess` shell injection,
+  `pickle`, weak crypto, insecure temp files, disabled TLS) fail lint on
+  introduction. No runtime behaviour change — `src/` was already clean; the
+  baseline's entries are all synthetic test fixtures used to exercise the
+  redaction pipeline. Complements the existing CodeQL and `pip-audit` gates
+  (maps to ISO/IEC 27001:2022 A.8.8/A.8.12/A.8.28 and the ISO/IEC 5055 Security
+  measure).
+
 - **Retrieve the generation prompt behind an artifact** (#1571). New
   `client.artifacts.get_prompt(notebook_id, artifact_id)` returns the free-text
   prompt an artifact was generated from, and a matching `artifact get-prompt`

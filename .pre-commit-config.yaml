@@ -17,3 +17,14 @@ repos:
         language: system
         types_or: [python, pyi]
         require_serial: true
+  # Secret scanning: block credential-shaped strings from being committed. New
+  # findings must be triaged into .secrets.baseline, which is kept in sync with
+  # the `secret-scan` CI gate:
+  #   uv run --with detect-secrets==1.5.0 detect-secrets scan --baseline .secrets.baseline
+  #   uv run --with detect-secrets==1.5.0 detect-secrets audit .secrets.baseline
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ['--baseline', '.secrets.baseline']
+        exclude: '(^uv\.lock$|\.png$|^\.secrets\.baseline$)'

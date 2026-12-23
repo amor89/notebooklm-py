@@ -514,6 +514,31 @@ def test_jobs_present_but_no_jobs_parsed_surfaces_violation(tmp_path, monkeypatc
     assert "parser identified no jobs" in err
 
 
+def test_secret_shaped_path_in_run_script_passes(tmp_path, monkeypatch, capsys, script):
+    # A bare dotted token like the ``.secrets.baseline`` filename in a run
+    # script is NOT a GitHub secret reference — those are only ever written as
+    # ``${{ secrets.X }}``. An ungated job that merely names such a path must
+    # PASS. Regression guard for the detect-secrets ``secret-scan.yml`` gate,
+    # whose run step passes ``--baseline .secrets.baseline``.
+    _write_workflow(
+        tmp_path,
+        "secret_path_only.yml",
+        """
+        name: secret-path-only
+        on:
+          pull_request:
+        jobs:
+          scan:
+            runs-on: ubuntu-latest
+            steps:
+            - name: run
+              run: detect-secrets-hook --baseline .secrets.baseline
+        """,
+    )
+    rc, _out, err = _run(script, tmp_path, monkeypatch, capsys)
+    assert rc == 0, err
+
+
 def test_negation_guard_at_step_does_not_pass(tmp_path, monkeypatch, capsys, script):
     # An ``if: needs.r.outputs.is_standard != 'true'`` guard is the
     # inverse of the trusted condition — it explicitly RUNS on non-
